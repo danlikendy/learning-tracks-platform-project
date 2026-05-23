@@ -1,0 +1,40 @@
+%% Рисунок 18 — Компонентная архитектура MVP платформы учебных треков (нотация C4, уровень Containers)
+%% Рекомендуется рендерить через mermaid-cli (mmdc) или Mermaid Live Editor
+
+flowchart LR
+    subgraph Browser["Браузер пользователя"]
+        SPA[Next.js App Router<br/>React-компоненты маршрутов<br/>/tracks, /topics, /qa, /moderation, /search]
+        YCLI[Yjs-клиент + tiptap<br/>локальный Y.Doc<br/>кэш IndexedDB]
+        ZUS[Zustand store<br/>состояние сессии]
+        SPA --- YCLI
+        SPA --- ZUS
+    end
+
+    subgraph Host["Единый хост пилота (Node.js LTS 20)"]
+        subgraph WebProc["Процесс next (порт 3100)"]
+            NEXT[Next.js SSR + App Router]
+            API[Route Handlers<br/>REST API: 20 маршрутов]
+            LIB[lib/ — domain utilities<br/>auth · db · graph · search · ids]
+            NEXT --- API
+            API --- LIB
+        end
+        subgraph YwsProc["Процесс yws (порт 1234)"]
+            YWS[y-websocket coordinator<br/>in-memory rooms<br/>awareness]
+        end
+    end
+
+    subgraph Storage["Персистентность"]
+        DB[(data/db.json<br/>users · tracks · topics · notes<br/>questions · answers · votes<br/>moderationLog)]
+        FS[(Backup / Object Storage<br/>суточные архивы)]
+    end
+
+    SPA <-->|HTTPS / fetch<br/>JSON| API
+    YCLI <-->|wss / y-protocols<br/>бинарный канал| YWS
+    YCLI -->|"PUT /api/notes/:id<br/>ydoc base64 + html"| API
+    LIB --- DB
+    DB -.->|ежесуточно| FS
+
+    style Browser fill:#e3f2fd
+    style WebProc fill:#fff3e0
+    style YwsProc fill:#ffe0e0
+    style Storage fill:#f5f5f5

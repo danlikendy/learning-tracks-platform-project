@@ -1,0 +1,36 @@
+%% Рисунок 5 – Схема сбора метрик удобства использования и вовлечённости
+%% Рекомендуется рендерить через mermaid-cli (mmdc) или Mermaid Live Editor
+
+flowchart LR
+    subgraph Sources["Источники данных"]
+        E[События в интерфейсе]
+        F[Воронки сценариев]
+        G[Ретеншн]
+        H[A/B-тесты]
+        I[Опросы SUS / UMUX-Lite]
+    end
+
+    subgraph Processing["Обработка"]
+        A[Агрегация и воронки]
+        B[Расчёт ретеншна]
+        C[Сравнение вариантов A/B]
+        D[Сводки по шкалам UX]
+    end
+
+    subgraph Use["Использование"]
+        U[Итерации по интерфейсу]
+    end
+
+    E --> A
+    F --> A
+    G --> B
+    H --> C
+    I --> D
+    A --> U
+    B --> U
+    C --> U
+    D --> U
+
+    style Sources fill:#e8eaf6
+    style Processing fill:#fce4ec
+    style Use fill:#e0f2f1

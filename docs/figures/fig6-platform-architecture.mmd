@@ -1,0 +1,48 @@
+%% Рисунок 6 – Высокоуровневая архитектура платформы учебных треков
+%% Рекомендуется рендерить через mermaid-cli (mmdc) или Mermaid Live Editor
+
+flowchart TB
+    subgraph Client["Клиент"]
+        UI[Адаптивный интерфейс]
+        RT[Реалтайм-клиент / WebSocket]
+        PWA[Офлайн-кэш / PWA]
+        UI --> RT
+        UI --> PWA
+    end
+
+    subgraph Gateway["Шлюз"]
+        REST[REST API]
+        WS[WebSocket endpoint]
+    end
+
+    subgraph Services["Сервисы"]
+        S1[Конспекты и версионирование]
+        S2[Q&A и модерация]
+        S3[Поиск и навигация]
+        S4[Аналитика и метрики UX]
+    end
+
+    subgraph Storage["Хранилища"]
+        DB[(JSON / БД)]
+        VEC[(Векторный индекс)]
+        Cache[(Кэш сессий)]
+    end
+
+    Client --> Gateway
+    Gateway --> S1
+    Gateway --> S2
+    Gateway --> S3
+    Gateway --> S4
+    S1 --> DB
+    S2 --> DB
+    S3 --> DB
+    S3 --> VEC
+    S4 --> DB
+    RT --> WS
+    WS --> S1
+    S1 --> Cache
+
+    style Client fill:#e3f2fd
+    style Gateway fill:#fff3e0
+    style Services fill:#e8f5e9
+    style Storage fill:#f5f5f5

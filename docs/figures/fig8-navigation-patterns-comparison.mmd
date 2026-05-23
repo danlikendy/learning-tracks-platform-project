@@ -1,0 +1,28 @@
+%% Рисунок 8 – Паттерны навигации (компактный вид)
+
+flowchart LR
+    subgraph H["Иерархический"]
+        direction LR
+        A1[Курс] --> A2[Раздел] --> A3[Урок]
+    end
+
+    subgraph S["Последовательностный"]
+        direction LR
+        B1[1] --> B2[2] --> B3[3]
+    end
+
+    subgraph G["Графовый"]
+        direction LR
+        C1((•)) <--> C2((•)) <--> C3((•))
+    end
+
+    subgraph T["Граф предусловий"]
+        direction LR
+        D1[A] --> D2[B] --> D3[C]
+        D1 -.-> D3
+    end
+
+    style H fill:#e8eaf6
+    style S fill:#fce4ec
+    style G fill:#e0f2f1
+    style T fill:#fff8e1

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Диаграмма Ишикавы — Низкая завершаемость трека в LMS</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #111923;
+      --panel-2: #0e1520;
+      --ink: #e6edf3;
+      --muted: #8b95a5;
+      --border: #1f2a3a;
+      --accent: #60a5fa;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --bad: #f87171;
+      --method: #60a5fa;
+      --material: #a78bfa;
+      --people: #34d399;
+      --env: #f59e0b;
+      --measure: #f472b6;
+      --mech: #22d3ee;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(1200px 600px at 10% -10%, #0f1a2b 0%, var(--bg) 60%);
+      color: var(--ink);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 40px 24px 64px;
+    }
+    .wrap { max-width: 1480px; margin: 0 auto; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; gap: 16px; }
+    h1 { font-size: 24px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .meta { text-align: right; color: var(--muted); font-size: 12px; }
+    .meta b { color: var(--ink); }
+    .effect {
+      position: relative;
+      background: linear-gradient(180deg, rgba(248, 113, 113, 0.1), rgba(248, 113, 113, 0.02));
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 0 auto 0;
+      width: fit-content;
+      max-width: 560px;
+      text-align: center;
+    }
+    .effect .label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bad); margin-bottom: 4px; }
+    .effect b { font-size: 16px; }
+    .effect .metric { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .fishbone {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px 32px;
+      margin-top: 28px;
+      position: relative;
+    }
+    .fishbone::before {
+      content: ""; position: absolute; left: 2%; right: 2%; top: 50%;
+      height: 2px; background: linear-gradient(90deg, transparent, var(--border) 10%, var(--border) 90%, transparent);
+      z-index: 0;
+    }
+    .bone {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      z-index: 1;
+      min-height: 170px;
+    }
+    .bone .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: nowrap; }
+    .bone .hd .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .bone .hd .name { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+    .bone .hd .tag {
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .bone ul { padding: 0; margin: 4px 0 0 0; list-style: none; }
+    .bone ul li { position: relative; padding: 6px 0 6px 18px; font-size: 12.5px; border-top: 1px dashed var(--border); }
+    .bone ul li:first-child { border-top: 0; }
+    .bone ul li::before { content: "▸"; position: absolute; left: 0; top: 6px; color: var(--muted); }
+    .bone ul li .ref { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+    .bone.method { border-color: rgba(96, 165, 250, 0.35); } .bone.method .dot { background: var(--method); }
+    .bone.material { border-color: rgba(167, 139, 250, 0.35); } .bone.material .dot { background: var(--material); }
+    .bone.people { border-color: rgba(52, 211, 153, 0.35); } .bone.people .dot { background: var(--people); }
+    .bone.env { border-color: rgba(245, 158, 11, 0.35); } .bone.env .dot { background: var(--env); }
+    .bone.measure { border-color: rgba(244, 114, 182, 0.35); } .bone.measure .dot { background: var(--measure); }
+    .bone.mech { border-color: rgba(34, 211, 238, 0.35); } .bone.mech .dot { background: var(--mech); }
+    .legend { display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    footer { margin-top: 26px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Диаграмма Ишикавы — корневые причины низкой завершаемости трека</h1>
+        <div class="sub">Декомпозиция 6М применительно к объекту: платформа учебных треков на базе модуля <code>education</code> · Рисунок 10 главы 2</div>
+      </div>
+      <div class="meta">
+        Источник: <b>составлено автором</b><br/>
+        Базис: таблица 1 главы 1 · UX-исследования (5)<br/>
+        Версия: 1.0
+      </div>
+    </header>
+
+    <div class="effect">
+      <div class="label">Следствие (Head of Fish)</div>
+      <b>Низкая завершаемость трека в традиционных LMS</b>
+      <div class="metric">Completion rate трека ≈ 22% (AS-IS) · Цель пилота ≥ 35% (гипотеза H1)</div>
+    </div>
+
+    <div class="fishbone">
+      <div class="bone method">
+        <div class="hd"><span class="dot"></span><span class="tag">1. Метод</span><span class="name">Методы обучения</span></div>
+        <ul>
+          <li>Нет графа предусловий → студент не видит «готов ли к теме»
+            <span class="ref">→ ограничение P-01 (таблица 1 гл. 1)</span></li>
+          <li>Линейная последовательность не учитывает индивидуальный трек
+            <span class="ref">→ требование на DAG</span></li>
+          <li>Рекомендации «следующей темы» отсутствуют или формальны
+            <span class="ref">→ FR-01, метрика MT-01</span></li>
+        </ul>
+      </div>
+      <div class="bone material">
+        <div class="hd"><span class="dot"></span><span class="tag">2. Материал</span><span class="name">Учебные материалы</span></div>
+        <ul>
+          <li>Фрагментация конспектов по внешним редакторам
+            <span class="ref">→ P-06, CJM AS-IS</span></li>
+          <li>Отсутствие единого эталонного конспекта темы
+            <span class="ref">→ FR-02 CRDT-редактор</span></li>
+          <li>Устаревшие материалы без контроля версий
+            <span class="ref">→ M-06 снапшоты</span></li>
+        </ul>
+      </div>
+      <div class="bone people">
+        <div class="hd"><span class="dot"></span><span class="tag">3. Люди</span><span class="name">Роли участников</span></div>
+        <ul>
+          <li>Нет модерируемого Q&A, эксперты не отделены от новичков
+            <span class="ref">→ P-04, FR-04</span></li>
+          <li>Низкая коллаборация между студентами, учение в одиночку
+            <span class="ref">→ гипотеза H2</span></li>
+          <li>Методисты не имеют инструмента ведения графа
+            <span class="ref">→ слабая сторона W2 (SWOT)</span></li>
+        </ul>
+      </div>
+      <div class="bone env">
+        <div class="hd"><span class="dot"></span><span class="tag">4. Среда</span><span class="name">Среда обучения</span></div>
+        <ul>
+          <li>Нестабильная сеть, нет офлайн-режима
+            <span class="ref">→ NFR «офлайн», таблица 5 гл. 1</span></li>
+          <li>UX ниже порога SUS ≥ 75 (гипотеза косвенна)
+            <span class="ref">→ метрика SUS по (3)</span></li>
+          <li>Примитивный поиск, zero-result rate ≈ 18%
+            <span class="ref">→ P-03, гипотеза H3</span></li>
+        </ul>
+      </div>
+      <div class="bone measure">
+        <div class="hd"><span class="dot"></span><span class="tag">5. Измерение</span><span class="name">Измерение и аналитика</span></div>
+        <ul>
+          <li>Нет сквозной воронки «вход → поиск → конспект → Q&A»
+            <span class="ref">→ P-07, NFR «наблюдаемость»</span></li>
+          <li>Метрики удобства не собираются систематически
+            <span class="ref">→ таблица 7 гл. 1</span></li>
+          <li>A/B-инструментов нет в стандартной LMS
+            <span class="ref">→ требование на A/B-контур</span></li>
+        </ul>
+      </div>
+      <div class="bone mech">
+        <div class="hd"><span class="dot"></span><span class="tag">6. Механизм</span><span class="name">Техника / платформа</span></div>
+        <ul>
+          <li>Нет реалтайм-редактора, офлайн-правки теряются
+            <span class="ref">→ FR-02, формула K_j (1), таблица 3</span></li>
+          <li>Нет векторного поиска, только BM25
+            <span class="ref">→ FR-03, nDCG@10 по (5)</span></li>
+          <li>Нет журналирования решений модерации
+            <span class="ref">→ NFR «наблюдаемость»</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background: var(--method);"></i> Метод</span>
+      <span><i style="background: var(--material);"></i> Материал</span>
+      <span><i style="background: var(--people);"></i> Люди</span>
+      <span><i style="background: var(--env);"></i> Среда</span>
+      <span><i style="background: var(--measure);"></i> Измерение</span>
+      <span><i style="background: var(--mech);"></i> Механизм</span>
+    </div>
+
+    <footer>
+      <b>Читательский ключ.</b> Каждая причина сопровождается ссылкой на ограничение из таблицы 1 главы 1 (коды P-01…P-07 в артефакте <code>metrics-traceability.html</code>) и на механизм TO-BE. Рыбья кость «Механизм» замыкает цикл: именно там находятся FR-01…FR-04, закрывающие корневые причины на уровне архитектуры и продукта.
+    </footer>
+  </div>
+</body>
+</html>

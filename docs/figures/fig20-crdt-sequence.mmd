@@ -1,0 +1,32 @@
+%% Рисунок 20 — Последовательность операций коллаборативной сессии
+%% Клиент ↔ y-websocket ↔ персистентный снимок
+
+sequenceDiagram
+    autonumber
+    actor U1 as Клиент A
+    actor U2 as Клиент B
+    participant YWS as Процесс yws<br/>(y-websocket, порт 1234)
+    participant API as Next.js Route Handler<br/>PUT /api/notes/[topicId]
+    participant DB as data/db.json
+
+    U1->>API: GET /api/notes/[topicId]
+    API->>DB: loadDb()
+    DB-->>API: { ydoc, html, version }
+    API-->>U1: { ydoc, html, version }
+    U1->>U1: Y.applyUpdate(doc, base64→bytes)
+    par Подключение к комнате note:topicId
+        U1->>YWS: WS handshake<br/>room = note:topicId
+        YWS-->>U1: sync step1/step2 + awareness
+    and
+        U2->>YWS: WS handshake<br/>room = note:topicId
+        YWS-->>U2: sync step1/step2 + awareness
+    end
+    Note over U1,U2: fallback: если sync не пришёл за 1,5 с →<br/>инициализация из HTML-снимка
+    U1->>YWS: update Δ (y-protocols/sync)
+    YWS->>U2: broadcast Δ
+    U2->>U2: Y.applyUpdate(doc, Δ)
+    U1->>U1: debounce 1,2 с
+    U1->>API: PUT /api/notes/[topicId]<br/>{ ydoc: base64, html, version+1 }
+    API->>DB: saveDb()
+    API-->>U1: 200 OK
+    Note over U1,U2: RPO ≤ 30 с по NFR таблицы 5 главы 1

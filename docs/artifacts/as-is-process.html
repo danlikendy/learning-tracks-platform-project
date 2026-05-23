@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AS-IS процесс — работа с учебными материалами</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #111923;
+      --panel-2: #0e1520;
+      --ink: #e6edf3;
+      --muted: #8b95a5;
+      --border: #1f2a3a;
+      --accent: #60a5fa;
+      --bad: #f87171;
+      --warn: #f59e0b;
+      --pool1: rgba(96, 165, 250, 0.35);
+      --pool2: rgba(167, 139, 250, 0.35);
+      --pool3: rgba(245, 158, 11, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(1200px 600px at 10% -10%, #0f1a2b 0%, var(--bg) 60%);
+      color: var(--ink);
+      font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 40px 24px 64px;
+    }
+    .wrap { max-width: 1560px; margin: 0 auto; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .meta { text-align: right; color: var(--muted); font-size: 12px; }
+    .meta b { color: var(--ink); }
+    .pool {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .pool .lane-label {
+      background: var(--panel-2);
+      padding: 16px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+    }
+    .pool.p1 { border-left: 3px solid var(--pool1); }
+    .pool.p2 { border-left: 3px solid var(--pool2); }
+    .pool.p3 { border-left: 3px solid var(--pool3); }
+    .flow {
+      display: flex; align-items: center; gap: 6px; padding: 14px 14px; overflow-x: auto;
+    }
+    .task, .event, .gw {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 12px; min-width: 130px; max-width: 200px; text-align: center; font-size: 12px;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+    .task.pain { border-color: rgba(248, 113, 113, 0.5); box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.15) inset; }
+    .event {
+      width: 42px; height: 42px; min-width: 42px; padding: 0;
+      border-radius: 50%;
+    }
+    .event.start { border: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
+    .event.end { border: 3px solid var(--bad); color: var(--bad); font-weight: 700; }
+    .gw {
+      width: 42px; height: 42px; min-width: 42px; padding: 0;
+      transform: rotate(45deg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .gw span { transform: rotate(-45deg); font-weight: 700; }
+    .arr {
+      color: var(--muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .task .pain-tag {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--bad); color: #fff; border-radius: 999px; padding: 2px 6px;
+      font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+      white-space: nowrap;
+    }
+    .artifacts {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px;
+      background: var(--panel-2); border: 1px dashed var(--border); border-radius: 12px;
+    }
+    .artifacts .a {
+      font-size: 11px; color: var(--muted);
+      background: var(--panel); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
+    }
+    .artifacts .a b { color: var(--ink); font-weight: 600; }
+    .legend {
+      display: flex; gap: 16px; margin-top: 14px; color: var(--muted); font-size: 11.5px; flex-wrap: wrap;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+    footer { margin-top: 22px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Процессная модель AS-IS — работа с учебными материалами в фрагментированной среде</h1>
+        <div class="sub">Рисунок 16 главы 2 · Нотация BPMN 2.0, уровень descriptive · Три пула (студент · LMS · внешние инструменты)</div>
+      </div>
+      <div class="meta">
+        Источник: <b>составлено автором</b><br/>
+        Базис: таблица 1 главы 1, наблюдения UX (5)<br/>
+        Версия: 1.0
+      </div>
+    </header>
+
+    <div class="pool p1">
+      <div class="lane-label">Студент</div>
+      <div class="flow">
+        <div class="event start">▶</div>
+        <div class="arr">→</div>
+        <div class="task">Ищет тему в LMS</div>
+        <div class="arr">→</div>
+        <div class="task pain">Не видит предусловий и прогноза<div class="pain-tag">P-01</div></div>
+        <div class="arr">→</div>
+        <div class="gw"><span>?</span></div>
+        <div class="arr">→</div>
+        <div class="task pain">Открывает 2–3 курса параллельно<div class="pain-tag">P-06</div></div>
+        <div class="arr">→</div>
+        <div class="task">Читает материал</div>
+        <div class="arr">→</div>
+        <div class="task pain">Застревает на шаге<div class="pain-tag">P-04</div></div>
+      </div>
+    </div>
+
+    <div class="pool p2">
+      <div class="lane-label">LMS (текущая)</div>
+      <div class="flow">
+        <div class="task">Поисковая выдача по ключевым словам</div>
+        <div class="arr">→</div>
+        <div class="task pain">Zero-result rate ≈ 18%<div class="pain-tag">P-03</div></div>
+        <div class="arr">→</div>
+        <div class="task">Отображает линейную структуру курса</div>
+        <div class="arr">→</div>
+        <div class="task pain">Обсуждения без модерации<div class="pain-tag">P-04</div></div>
+        <div class="arr">→</div>
+        <div class="task pain">Нет сквозной аналитики<div class="pain-tag">P-07</div></div>
+      </div>
+    </div>
+
+    <div class="pool p3">
+      <div class="lane-label">Внешние инструменты</div>
+      <div class="flow">
+        <div class="task pain">Конспект в Notion / блокноте<div class="pain-tag">P-02</div></div>
+        <div class="arr">→</div>
+        <div class="task pain">Обсуждение в мессенджере<div class="pain-tag">P-06</div></div>
+        <div class="arr">→</div>
+        <div class="task pain">Поиск ответа в Google / Stack Overflow<div class="pain-tag">P-03</div></div>
+        <div class="arr">→</div>
+        <div class="task">Возврат в LMS</div>
+        <div class="arr">→</div>
+        <div class="gw"><span>?</span></div>
+        <div class="arr">→</div>
+        <div class="event end">■</div>
+      </div>
+    </div>
+
+    <div class="artifacts">
+      <div class="a"><b>Входные артефакты AS-IS:</b> каталог курсов, материалы PDF/видео, форум LMS</div>
+      <div class="a"><b>Теневые артефакты:</b> заметки в Notion/Obsidian, чаты, закладки в браузере</div>
+      <div class="a"><b>Разрывы каналов:</b> 4 (LMS ↔ конспект, LMS ↔ чат, LMS ↔ внешний поиск, LMS ↔ аналитика)</div>
+      <div class="a"><b>Завершаемость трека:</b> ≈ 22% (AS-IS)</div>
+      <div class="a"><b>Время до ответа на вопрос:</b> 2–3 дня или не приходит</div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background: var(--pool1);"></i> Пул студента</span>
+      <span><i style="background: var(--pool2);"></i> Пул LMS</span>
+      <span><i style="background: var(--pool3);"></i> Пул внешних инструментов</span>
+      <span style="color: var(--bad);"><b>●</b> Точка боли (P-XX)</span>
+      <span style="color: var(--warn);"><b>◆</b> Шлюз принятия решения</span>
+    </div>
+
+    <footer>
+      <b>Наблюдение.</b> В AS-IS восемь шагов из четырнадцати относятся к категории «точка боли»; четыре разрыва каналов между пулами не покрыты аналитикой — каждое переключение пула теряет контекст и данные для гипотез H1–H5. Эта диагностика обосновывает переход к модели TO-BE (рисунок 17), в которой пул внешних инструментов поглощается пулом платформы.
+    </footer>
+  </div>
+</body>
+</html>
