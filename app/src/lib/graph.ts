@@ -17,10 +17,10 @@ export function computeTopicStates(
   topics: Topic[],
   completedIds: Set<string>,
 ): Record<string, TopicNodeState> {
-  const byId = new Map(topics.map((t) => [t.id, t]))
-  const result: Record<string, TopicNodeState> = {}
+  // A missing catalog entry is not evidence that the prerequisite was completed.
+  const result: Record<string, TopicNodeState> = Object.create(null)
   for (const t of topics) {
-    const missing = t.prerequisites.filter((p) => !completedIds.has(p) && byId.has(p))
+    const missing = t.prerequisites.filter((p) => !completedIds.has(p))
     const completed = completedIds.has(t.id)
     const ready = missing.length === 0 && !completed
     const locked = missing.length > 0 && !completed
@@ -38,6 +38,7 @@ export function completedIdsFor(userId: string, progress: TopicProgress[]): Set<
  */
 export function isDag(topics: Topic[]): boolean {
   const ids = new Set(topics.map((t) => t.id))
+  if (ids.size !== topics.length) return false
   const adj = new Map<string, string[]>()
   topics.forEach((t) => adj.set(t.id, t.prerequisites.filter((p) => ids.has(p))))
   const WHITE = 0
