@@ -31,6 +31,7 @@ output div{display:grid;grid-template-columns:2fr 3fr;gap:14px;border-top:1px so
 footer{border-top:1px solid #ddd;padding:10px 14px 30px}
 footer a{text-decoration:underline}
 @media(max-width:560px){main{padding:34px 18px}body{font-size:17px}output div{grid-template-columns:1fr;gap:2px}}
+@media(max-width:360px){textarea{min-height:calc(6lh + 26px)}}
 </style></head><body>
 <main><header><small>Learning tracks</small><h1>Which lesson can you start next?</h1><p>A lesson can belong to an acyclic graph and still be impossible to start. The platform checks the course structure and the learner’s progress separately.</p></header>
 <h2>Read the dependency graph</h2><p>Each line names a lesson followed by its direct prerequisites. Edit the list or record a completed topic from another track.</p>
@@ -120,7 +121,8 @@ function render(){
 }
 form.onsubmit=e=>e.preventDefault()
 form.oninput=render
-form.onreset=()=>queueMicrotask(render)
+// Wait until the browser has restored every field's default value.
+form.onreset=()=>setTimeout(render,0)
 form.querySelector('button').onclick=()=>{form.reset();(second||field).value="Statistics, Metrics, Python";render()}
 render()
 </script></body></html>
